@@ -114,7 +114,7 @@ namespace SmartSystemMenu.Forms
             this.chkAeroGlass = new System.Windows.Forms.CheckBox();
             this.btnApply = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
-            this.toolTipAddProcessName = new System.Windows.Forms.ToolTip(this.components);
+            this.toolTipButtonUnderGrid = new System.Windows.Forms.ToolTip(this.components);
             this.tabMain.SuspendLayout();
             this.tabpGeneral.SuspendLayout();
             this.grpbDisplay.SuspendLayout();
@@ -308,6 +308,7 @@ namespace SmartSystemMenu.Forms
             this.gvProcessExclusions.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.gvProcessExclusions.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.gvProcessExclusions.Size = new System.Drawing.Size(785, 209);
+            this.gvProcessExclusions.StandardTab = true;
             this.gvProcessExclusions.TabIndex = 0;
             this.gvProcessExclusions.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.GridViewProcessExclusionsCellContentClick);
             this.gvProcessExclusions.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.GridViewProcessExclusionsCellDoubleClick);
@@ -412,6 +413,7 @@ namespace SmartSystemMenu.Forms
             this.gvHotkeys.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.gvHotkeys.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.gvHotkeys.Size = new System.Drawing.Size(777, 386);
+            this.gvHotkeys.StandardTab = true;
             this.gvHotkeys.TabIndex = 0;
             this.gvHotkeys.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.GridViewHotkeysCellContentClick);
             this.gvHotkeys.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.GridViewHotkeysCellDoubleClick);
@@ -563,6 +565,7 @@ namespace SmartSystemMenu.Forms
             this.gvWindowSize.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.gvWindowSize.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.gvWindowSize.Size = new System.Drawing.Size(777, 299);
+            this.gvWindowSize.StandardTab = true;
             this.gvWindowSize.TabIndex = 0;
             this.gvWindowSize.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.GridViewWindowSizeCellContentClick);
             this.gvWindowSize.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.GridViewWindowSizeCellDoubleClick);
@@ -785,6 +788,7 @@ namespace SmartSystemMenu.Forms
             this.gvStartProgram.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.gvStartProgram.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.gvStartProgram.Size = new System.Drawing.Size(777, 386);
+            this.gvStartProgram.StandardTab = true;
             this.gvStartProgram.TabIndex = 0;
             this.gvStartProgram.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.GridViewStartProgramCellContentClick);
             this.gvStartProgram.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.GridViewStartProgramCellDoubleClick);
@@ -1153,7 +1157,7 @@ namespace SmartSystemMenu.Forms
         private System.Windows.Forms.TabPage tabpMenuStart;
         private System.Windows.Forms.Button btnApply;
         private System.Windows.Forms.Button btnCancel;
-        private System.Windows.Forms.ToolTip toolTipAddProcessName;
+        private System.Windows.Forms.ToolTip toolTipButtonUnderGrid;
         private System.Windows.Forms.GroupBox grpbStartProgram;
         private System.Windows.Forms.Button btnAddStartProgram;
         private System.Windows.Forms.DataGridView gvStartProgram;
