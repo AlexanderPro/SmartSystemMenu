@@ -40,7 +40,7 @@ namespace SmartSystemMenu
 
         public IntPtr Handle { get; }
 
-        public SystemMenu Menu { get; }
+        public SystemMenu Menu { get; private set; }
 
         public WindowState State { get; }
 
@@ -162,22 +162,8 @@ namespace SmartSystemMenu
             State.ProcessName = Process?.GetMainModuleFileName() ?? string.Empty;
         }
 
-        public Window(IntPtr windowHandle, MenuItems menuItems, LanguageSettings languageSettings) : this(windowHandle)
-        {
-            _menuItemRestore = new ToolStripMenuItem();
-            _menuItemRestore.Size = new Size(175, 22);
-            _menuItemRestore.Name = $"miRestore_{Handle}";
-            _menuItemRestore.Text = languageSettings.GetValue("mi_restore");
-            _menuItemRestore.Click += MenuItemRestoreClick;
-            _menuItemClose = new ToolStripMenuItem();
-            _menuItemClose.Size = new Size(175, 22);
-            _menuItemClose.Name = $"miClose_{Handle}";
-            _menuItemClose.Text = languageSettings.GetValue("mi_close");
-            _menuItemClose.Click += MenuItemCloseClick;
-            Menu = new SystemMenu(windowHandle, menuItems, languageSettings);
-
-            //Menu.Create();
-        }
+        public Window(IntPtr windowHandle, MenuItems menuItems, LanguageSettings languageSettings) : this(windowHandle) =>
+            Initialize(windowHandle, menuItems, languageSettings);
 
         ~Window()
         {
@@ -188,11 +174,6 @@ namespace SmartSystemMenu
         {
             if (_isManaged)
             {
-                if (IsHidden)
-                {
-                    Show();
-                }
-
                 RestoreFromSystemTray();
                 Menu?.Destroy(!NoRestoreMenu);
                 _menuItemRestore?.Dispose();
@@ -211,6 +192,22 @@ namespace SmartSystemMenu
         public string GetClassName() => WindowUtils.GetClassName(Handle);
 
         private string RealGetWindowClass() => WindowUtils.RealGetWindowClass(Handle);
+
+        public void Initialize(IntPtr windowHandle, MenuItems menuItems, LanguageSettings languageSettings)
+        {
+            _menuItemRestore = new ToolStripMenuItem();
+            _menuItemRestore.Size = new Size(175, 22);
+            _menuItemRestore.Name = $"miRestore_{Handle}";
+            _menuItemRestore.Text = languageSettings.GetValue("mi_restore");
+            _menuItemRestore.Click += MenuItemRestoreClick;
+            _menuItemClose = new ToolStripMenuItem();
+            _menuItemClose.Size = new Size(175, 22);
+            _menuItemClose.Name = $"miClose_{Handle}";
+            _menuItemClose.Text = languageSettings.GetValue("mi_close");
+            _menuItemClose.Click += MenuItemCloseClick;
+
+            Menu = new SystemMenu(windowHandle, menuItems, languageSettings);
+        }
 
         public WindowDetails GetWindowInfo()
         {

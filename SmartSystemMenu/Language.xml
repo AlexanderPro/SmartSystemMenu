@@ -1725,7 +1725,7 @@
       <item name="hotkeys_btn_apply" value="Ok" />
       <item name="hotkeys_btn_cancel" value="Cancel" />
       <item name="tab_settings_hotkeys" value="Горячие клавиши" />
-      <item name="clm_hotkeys_name" value="Наименовение" />
+      <item name="clm_hotkeys_name" value="Наименование" />
       <item name="clm_hotkeys_show_tooltip" value="Отобразить или скрыть пункт меню" />
       <item name="tab_settings_menu_start" value="Меню (Пуск)" />
       <item name="tab_settings_menu_size" value="Меню (Изменить размер)" />

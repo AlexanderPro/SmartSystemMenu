@@ -230,7 +230,6 @@
     <Compile Include="Settings\WindowSizeMenuItem.cs" />
     <Compile Include="Utils\AssemblyUtils.cs" />
     <Compile Include="AutoStarter.cs" />
-    <Compile Include="EnumWindows.cs" />
     <Compile Include="Extensions\PriorityExtensions.cs" />
     <Compile Include="Extensions\ProcessExtensions.cs" />
     <Compile Include="Native\Constants.cs" />

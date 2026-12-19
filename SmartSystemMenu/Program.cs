@@ -86,7 +86,7 @@ namespace SmartSystemMenu
                 File.SetAccessControl(hook64FileName, hook64Security);
             }
 
-            ProcessCommandLine(toggleParser, settings);
+            var windows = ProcessCommandLine(toggleParser, settings);
 
             if (toggleParser.HasToggle("n") || toggleParser.HasToggle("nogui"))
             {
@@ -131,7 +131,7 @@ namespace SmartSystemMenu
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            var mainForm = new MainForm(settings, windowSettings, parentHandle.HasValue ? new IntPtr(parentHandle.Value) : IntPtr.Zero);
+            var mainForm = new MainForm(settings, windowSettings, parentHandle.HasValue ? new IntPtr(parentHandle.Value) : IntPtr.Zero, windows.ToArray());
             Application.Run(mainForm);
 
             if (toggleParser.HasToggle("trustedinstaller"))
@@ -150,7 +150,7 @@ namespace SmartSystemMenu
             }
         }
 
-        static void ProcessCommandLine(ToggleParser toggleParser, ApplicationSettings settings)
+        static ICollection<Window> ProcessCommandLine(ToggleParser toggleParser, ApplicationSettings settings)
         {
             // Delay
             if (toggleParser.HasToggle("d") || toggleParser.HasToggle("delay"))
@@ -215,10 +215,15 @@ namespace SmartSystemMenu
                 windowHandles.AddRange(handles);
             }
 
-
+            var windows = new Dictionary<IntPtr, Window>();
             foreach (var windowHandle in windowHandles.Where(x => x != IntPtr.Zero && User32.GetParent(x) == IntPtr.Zero))
             {
                 var window = new Window(windowHandle);
+
+                if (!windows.ContainsKey(window.Handle))
+                {
+                    windows.Add(window.Handle, window);
+                }
 
                 // Set a Window monitor
                 if (toggleParser.HasToggle("m") || toggleParser.HasToggle("monitor"))
@@ -368,6 +373,22 @@ namespace SmartSystemMenu
                     }
                 }
 
+                // Hide a Window
+                if (toggleParser.HasToggle("hide"))
+                {
+                    var hideString = toggleParser.GetToggleValueOrDefault("hide", string.Empty).ToLower();
+
+                    if (hideString == "on")
+                    {
+                        window.Hide();
+                    }
+
+                    if (hideString == "off")
+                    {
+                        window.Show();
+                    }
+                }
+
                 // Click Through
                 if (toggleParser.HasToggle("clickthrough"))
                 {
@@ -494,6 +515,8 @@ namespace SmartSystemMenu
                     }
                 }
             }
+
+            return windows.Values;
         }
 
         static void OnCurrentDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
@@ -543,6 +566,7 @@ namespace SmartSystemMenu
    --alwaysontop      [on, off]
    --darkmode         [on, off]
 -g --aeroglass        [on, off]
+   --hide             [on, off]
    --hidealttab       [on, off]
    --clickthrough     [on, off]
    --minimizebutton   [on, off]

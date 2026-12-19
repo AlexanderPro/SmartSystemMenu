@@ -22,6 +22,7 @@ namespace SmartSystemMenu.Forms
     partial class MainForm : Form
     {
         private const string SHELL_WINDOW_NAME = "Program Manager";
+        private List<Window> _cliWindows;
         private Dictionary<IntPtr, Window> _windows;
         private CallWndProcHook _callWndProcHook;
         private GetMsgHook _getMsgHook;
@@ -43,7 +44,7 @@ namespace SmartSystemMenu.Forms
         private Process _64BitProcess;
 #endif
 
-        public MainForm(ApplicationSettings settings, WindowSettings windowSettings, IntPtr parentHandle)
+        public MainForm(ApplicationSettings settings, WindowSettings windowSettings, IntPtr parentHandle, params Window[] windows)
         {
             InitializeComponent();
 
@@ -53,6 +54,7 @@ namespace SmartSystemMenu.Forms
             _childHandle = IntPtr.Zero;
             _dimHandle = IntPtr.Zero;
             _dimForms = new List<DimForm>();
+            _cliWindows = windows.ToList();
         }
 
         protected override void OnLoad(EventArgs e)
@@ -115,7 +117,7 @@ namespace SmartSystemMenu.Forms
                 }
             }
 
-            _windows = EnumWindows.EnumAllWindows(_settings, _windowSettings, new string[] { SHELL_WINDOW_NAME }).ToDictionary(x => x.Handle, y => y);
+            _windows = EnumerateWindows(_cliWindows, new string[] { SHELL_WINDOW_NAME });
 
             foreach (var window in _windows.Values)
             {
@@ -1353,6 +1355,64 @@ namespace SmartSystemMenu.Forms
                 SetWindowPos(dimForm.Handle, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
                 SetWindowPos(dimForm.Handle, hwnd, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
             }
+        }
+
+        private Dictionary<IntPtr, Window> EnumerateWindows(IList<Window> initWindows, params string[] filterTitles)
+        {
+            filterTitles ??= new string[0];
+            var windows = new Dictionary<IntPtr, Window>();
+
+            EnumWindows((IntPtr hwnd, int lParam) =>
+            {
+                if (windows.ContainsKey(hwnd))
+                {
+                    return true;
+                }
+
+                int pid;
+                bool isAdd;
+                GetWindowThreadProcessId(hwnd, out pid);
+
+#if WIN32
+                isAdd = !Environment.Is64BitOperatingSystem || SystemUtils.IsWow64Process(pid);
+#else
+                isAdd = Environment.Is64BitOperatingSystem && !SystemUtils.IsWow64Process(pid);
+#endif
+
+                if (!isAdd)
+                {
+                    return true;
+                }
+
+                var window = initWindows.FirstOrDefault(x => x.Handle == hwnd);
+                if (window != null)
+                {
+                    window.Initialize(hwnd, _settings.MenuItems, _settings.Language);
+                }
+                else
+                {
+                    window = new Window(hwnd, _settings.MenuItems, _settings.Language);
+                }
+
+                if (!window.Menu.Exists)
+                {
+                    isAdd = false;
+                }
+
+                if (filterTitles.Any(s => window.GetWindowText() == s))
+                {
+                    isAdd = false;
+                }
+
+                if (isAdd)
+                {
+                    windows.Add(hwnd, window);
+                }
+
+                return true;
+            }, 0);
+
+            return windows;
         }
     }
 }
